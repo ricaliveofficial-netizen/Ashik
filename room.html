@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Room</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        .container {
+            margin-top: 40px;
+        }
+        .card {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0px 3px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #ff5a5a;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+    </style>
+
+    <!-- ZegoCloud SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@zegocloud/client-js/dist/index.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h1 id="roomTitle"></h1>
+
+    <div class="card">
+        <h2 id="status">Connecting to room...</h2>
+        <button onclick="leaveRoom()">Leave Room</button>
+    </div>
+</div>
+
+
+<script>
+    // ------------------------
+    //  ZegoCloud Credentials
+    // ------------------------
+    const appID = 436671143;
+    const serverSecret = "7d2bd0f580082ef3137d43bc1fe0e0db";
+
+    // ------------------------
+    //  URL Room ID Read
+    // ------------------------
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomID = urlParams.get("room") || "1234";
+    document.getElementById("roomTitle").innerText = "Room: " + roomID;
+
+    let zg;
+    let userID = "user_" + Math.floor(Math.random() * 9999);
+
+    // ------------------------
+    //  Token Generate Function
+    // ------------------------
+    async function generateToken(appID, serverSecret, roomID, userID) {
+        const timestamp = Math.floor(Date.now() / 1000) + 3600;
+
+        const payload = {
+            app_id: appID,
+            user_id: userID,
+            nonce: Math.floor(Math.random() * 999999),
+            ctime: Math.floor(Date.now() / 1000),
+            expire: timestamp,
+        };
+
+        const header = btoa(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+        const body = btoa(JSON.stringify(payload));
+        const unsignedToken = header + "." + body;
+
+        const signature = CryptoJS.HmacSHA256(unsignedToken, serverSecret).toString();
+        return unsignedToken + "." + signature;
+    }
+
+    // ------------------------
+    //  Join Room
+    // ------------------------
+    async function joinRoom() {
+        document.getElementById("status").innerText = "Connecting to room...";
+
+        zg = new ZegoClient(appID);
+
+        const token = await generateToken(appID, serverSecret, roomID, userID);
+
+        try {
+            await zg.loginRoom(roomID, token, { userID });
+
+            document.getElementById("status").innerText = "Connected! Voice Active.";
+
+            zg.startPublishingStream(roomID + "_voice", {
+                audio: true,
+                video: false,
+            });
+        } catch (error) {
+            document.getElementById("status").innerText = "Failed to connect!";
+            console.error(error);
+        }
+    }
+
+    joinRoom();
+
+    function leaveRoom() {
+        zg && zg.logoutRoom(roomID);
+        window.location.href = "index.html";
+    }
+</script>
+
+<!-- CryptoJS Library for Token Signing -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+</body>
+</html>

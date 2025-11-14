@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Voice Room</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #eef1f5;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .box {
+            margin-top: 80px;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 420px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        input {
+            width: 85%;
+            padding: 12px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+            border-radius: 8px;
+        }
+
+        button {
+            margin-top: 20px;
+            width: 180px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #4c8bff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>Join Voice Room</h1>
+
+    <div class="box">
+        <input type="text" id="roomID" placeholder="Enter Room ID">
+        <br>
+        <button onclick="joinRoom()">Join Room</button>
+    </div>
+
+    <script>
+        function joinRoom() {
+            const roomID = document.getElementById("roomID").value.trim();
+
+            if (!roomID) {
+                alert("Please enter a room name.");
+                return;
+            }
+
+            window.location.href = `room.html?roomID=${roomID}`;
+        }
+    </script>
+
+</body>
+</html>
